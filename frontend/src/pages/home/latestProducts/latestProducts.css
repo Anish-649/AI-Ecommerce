@@ -1,0 +1,74 @@
+.latest-products-section {
+  padding: 50px 70px 5% 5%;
+}
+
+
+/* Heading */
+
+.latest-products-heading {
+  text-align: center;
+}
+
+.latest-products-heading h2 {
+  margin: 0;
+
+  color: #27384d;
+
+  font-size: 30px;
+  font-weight: 600;
+}
+
+
+/* Products information */
+
+.latest-products-info {
+  margin-top: 10px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 30px;
+}
+
+.latest-products-info p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 16px;
+}
+
+
+/* View More */
+
+.view-more-button {
+  border: none;
+  background: none;
+
+  color: #198754;
+
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+
+/* Product Grid */
+
+.latest-products-grid {
+  margin-top: 60px;
+
+  display: grid;
+
+  grid-template-columns: repeat(4, 17rem);
+  column-gap: 50px;
+  row-gap: 40px;
+  justify-content: center;
+}
+
+.product-card {
+  width: 14rem;
+}

@@ -1,0 +1,103 @@
+.category-section {
+    padding: 70px 7%;
+    background-color: #ffffff;
+}
+
+.category-heading {
+    text-align: center;
+}
+
+.category-heading h2 {
+    margin: 0;
+
+    color: #27384d;
+
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.category-info {
+    margin-top: 10px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+.category-info p {
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 15px;
+}
+
+.view-more {
+    border: none;
+    background: none;
+
+    color: #198754;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+
+/* Category Cards */
+
+.category-list {
+    margin-top: 40px;
+
+    display: flex;
+    justify-content: space-evenly;
+    gap: 35px;
+}
+
+.category-card {
+    width: 215px;
+
+    text-align: center;
+
+    cursor: pointer;
+}
+
+
+/* Oval Image */
+
+.category-image {
+    width: 220px;
+    height: 260px;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    background-color: #f1f5f9;
+}
+
+.category-image img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.category-card h3 {
+    margin: 15px 0 0;
+    justify-content: center;
+    color: #334155;
+
+    font-size: 17px;
+}
+
+.category-card p {
+    margin-top: 5px;
+
+    color: #94a3b8;
+
+    font-size: 13px;
+}

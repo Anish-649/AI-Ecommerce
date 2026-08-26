@@ -1,0 +1,204 @@
+.hero {
+  width: 100%;
+  padding: 2.5rem 7%;
+  background-color: #ffffff;
+}
+
+.hero-card {
+  width: 100%;
+  min-height: 520px;
+
+  position: relative;
+  overflow: hidden;
+
+  padding: 4rem 5rem;
+
+  border-radius: 2rem;
+
+  background-color: #c9f2d8;
+}
+
+/* =====================
+   TOP BADGE
+===================== */
+
+.hero-badge {
+  width: fit-content;
+
+  display: flex;
+  align-items: center;
+
+  border-radius: 2rem;
+
+  background-color: #a6e9bf;
+
+  color: #167343;
+
+  overflow: hidden;
+}
+
+.badge-label {
+  padding: 0.6rem 1rem;
+
+  background-color: #12834a;
+  color: white;
+
+  border-radius: 2rem;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-text {
+  padding: 0 1rem;
+
+  font-size: 0.95rem;
+}
+
+.badge-arrow {
+  padding-right: 1rem;
+  font-size: 1.2rem;
+}
+
+/* =====================
+   MAIN CONTENT
+===================== */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+
+  margin-top: 2rem;
+}
+
+.hero-content h1 {
+  margin: 0;
+
+  color: #40556b;
+
+  font-size: 4rem;
+  font-weight: 500;
+
+  line-height: 1.15;
+}
+
+.hero-content h1 span {
+  color: #65ad62;
+}
+
+/* =====================
+   POWERED BY
+===================== */
+
+.hero-powered {
+  margin-top: 2.5rem;
+}
+
+.hero-powered p {
+  margin: 0;
+
+  color: #40556b;
+
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.hero-powered h2 {
+  margin: 0.3rem 0 0;
+
+  color: #26364a;
+
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+/* =====================
+   BUTTON
+===================== */
+
+.hero-button {
+  margin-top: 2.5rem;
+
+  padding: 1.3rem 3rem;
+
+  border: none;
+  border-radius: 0.6rem;
+
+  background-color: #27384d;
+  color: white;
+
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.hero-button:hover {
+  background-color: #1e2d40;
+}
+
+/* =====================
+   AI VISUAL
+===================== */
+
+.hero-image {
+  position: absolute;
+
+  right: 8%;
+  bottom: 0;
+
+  width: 350px;
+  height: 420px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-circle {
+  position: absolute;
+
+  width: 300px;
+  height: 300px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background-color: #dff9e8;
+
+  color: #2e9a57;
+
+  font-size: 4rem;
+  font-weight: 600;
+}
+
+.robot {
+  position: relative;
+
+  font-size: 10rem;
+}
+
+/* =====================
+   RESPONSIVE
+===================== */
+
+@media (max-width: 900px) {
+  .hero-card {
+    min-height: 700px;
+  }
+
+  .hero-content h1 {
+    font-size: 3rem;
+  }
+
+  .hero-image {
+    right: 50%;
+    bottom: -50px;
+
+    transform: translateX(50%);
+  }
+}

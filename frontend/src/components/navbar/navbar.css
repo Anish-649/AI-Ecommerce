@@ -1,0 +1,240 @@
+/* ================================
+   NAVBAR
+================================ */
+
+.navbar {
+    width: 100%;
+    height: 4.8rem;
+
+    background-color: #ffffff;
+
+    border-bottom: 1px solid #e5e7eb;
+
+    display: flex;
+
+
+    position: sticky;
+    top: 0;
+
+    z-index: 1000;
+}
+
+
+/* ================================
+   CONTAINER
+================================ */
+
+.navbar-container {
+    width: 100%;
+    height: 100%;
+
+    padding: 0 5rem;
+
+    display: flex;
+    /* align-items: center; */
+}
+
+
+/* ================================
+   LOGO
+================================ */
+
+.navbar-logo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -2px;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+}
+
+.logo-go {
+    color: #188548;
+}
+
+.logo-cart {
+    color: #334155;
+}
+
+.logo-dot {
+    color: #188548;
+}
+
+
+
+
+
+/* ================================
+   NAVIGATION
+================================ */
+
+.navbar-menu {
+    display: flex;
+    align-items: center;
+
+    gap: 2rem;
+
+    margin-left: 19rem;
+    margin-right: auto;
+}
+
+.navbar-link {
+    text-decoration: none;
+
+    color: #475262;
+
+    font-size: 1rem;
+    font-weight: 400;
+
+    transition: color 0.2s ease;
+}
+
+.navbar-link:hover {
+    color: #4f46e5;
+}
+
+
+/* ================================
+   ACTIONS
+================================ */
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 2rem;
+}
+
+
+/* ================================
+   SEARCH
+================================ */
+
+.navbar-search {
+    width: 18rem;
+    height: 2.4rem;
+
+    display: flex;
+    align-items: center;
+
+    gap: 0.8rem;
+
+    padding: 0 1.3rem;
+
+    background-color: #f1f4f8;
+
+    border-radius: 999px;
+
+    color: #475569;
+}
+
+.navbar-search input {
+    width: 100%;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #232d3b;
+
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.navbar-search input::placeholder {
+    color: #4c5b70;
+}
+
+
+/* ================================
+   CART
+================================ */
+
+.navbar-cart {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 0.6rem;
+
+    border: none;
+    background: transparent;
+
+    color: #475569;
+
+    font-family: inherit;
+    font-size: 1rem;
+
+    cursor: pointer;
+}
+
+.navbar-cart-count {
+    position: absolute;
+
+    top: -8px;
+    left: 17px;
+
+    min-width: 12px;
+    height: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #475569;
+
+    border-radius: 50%;
+
+    color: white;
+
+    font-size: 0.6rem;
+    font-weight: 600;
+}
+
+.navbar-cart-text {
+    margin-left: 0.2rem;
+}
+
+.navbar-cart-arrow {
+    margin-left: -0.2rem;
+}
+
+
+/* ================================
+   LOGIN BUTTON
+================================ */
+
+.navbar-login-button {
+    min-width: 6.4rem;
+    height: 2.4rem;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #605ccc;
+
+    color: white;
+
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.navbar-login-button:hover {
+    background-color: #4641b7;
+    transform: translateY(-1px);
+}
