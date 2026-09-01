@@ -61,6 +61,26 @@ async function updateProduct(req, res) {
         });
     }
 }
+const getProductById = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.status(200).json(product);
+
+  } catch (error) {
+    console.log("Failed to get product:", error);
+
+    res.status(500).json({
+      message: "Failed to get product",
+    });
+  }
+};
 
 
-export { getProducts, createProduct, updateProduct, createManyProducts, };
+export { getProducts, createProduct, updateProduct, createManyProducts, getProductById,};
