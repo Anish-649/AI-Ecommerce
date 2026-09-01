@@ -1,7 +1,13 @@
 import "./productCard.css";
-
+import { Link } from "react-router-dom";
+import { useCart } from "../../pages/context/CartContext.jsx";
 function ProductCard({ product }) {
+    const { addToCart } = useCart();
     return (
+        <Link
+  to={`/product/${product._id}`}
+  className="product-card-link"
+>
         <div className="product-card">
 
             <div className="product-image">
@@ -23,11 +29,18 @@ function ProductCard({ product }) {
 
                 <div className="product-rating">
                     {"★".repeat(product.rating)}
-                </div>
-
+               
+                 <button
+          className="add-to-cart-button"
+          onClick={() => addToCart(product)}
+        >
+          +
+        </button>
+         </div>
             </div>
 
         </div>
+        </Link>
     );
 }
 

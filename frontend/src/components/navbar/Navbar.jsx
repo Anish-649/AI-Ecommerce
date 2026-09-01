@@ -5,14 +5,16 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useCart } from "../../pages/context/CartContext";
 
 
 function Navbar() {
+  const { cartCount } = useCart();
+
   return (
     <header className="navbar">
       <div className="navbar-container">
 
-        {/* Logo */}
         <div className="navbar-logo">
           <Link to="/">
             <span className="logo-go">go</span>
@@ -21,7 +23,6 @@ function Navbar() {
           </Link>
         </div>
 
-        {/* Navigation Links */}
         <nav className="navbar-menu navbar-action">
 
           <Link to="/" className="navbar-link">
@@ -42,7 +43,6 @@ function Navbar() {
 
         </nav>
 
-        {/* Right Side */}
         <div className="navbar-actions">
 
           <div className="navbar-search">
@@ -54,11 +54,11 @@ function Navbar() {
             />
           </div>
 
-          <button className="navbar-cart">
+          <Link to="/cart" className="navbar-cart">
             <ShoppingCart size={17} strokeWidth={2} />
 
             <span className="navbar-cart-count">
-              0
+              {cartCount}
             </span>
 
             <span className="navbar-cart-text">
@@ -69,7 +69,7 @@ function Navbar() {
               size={10}
               className="navbar-cart-arrow"
             />
-          </button>
+          </Link>
 
           <button className="navbar-login-button">
             Login

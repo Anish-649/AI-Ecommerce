@@ -6,6 +6,8 @@ import Navbar from "./components/navbar/Navbar";
 
 import Home from "./pages/home/Home";
 import Shop from "./pages/shop/Shop";
+import Cart from "./pages/cart/Cart";
+import ProductDetail from "./pages/productDetail/ProductDetails";
 
 function App() {
   const location = useLocation();
@@ -19,6 +21,9 @@ function App() {
           <Route path="/" element={<Home />} />
 
           <Route path="/shop" element={<Shop />} />
+
+          <Route path="/cart" element={<Cart />} />
+           <Route path="/product/:id" element={<ProductDetail />} />
         </Routes>
       </AnimatePresence>
 
