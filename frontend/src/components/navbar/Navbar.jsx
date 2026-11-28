@@ -37,8 +37,8 @@ function Navbar() {
             Category
           </Link>
 
-          <Link to="/new-arrivals" className="navbar-link">
-            New Arrival
+          <Link to="/agent-log" className="navbar-link">
+            Agent Log
           </Link>
 
         </nav>

@@ -8,6 +8,7 @@ import Home from "./pages/home/Home";
 import Shop from "./pages/shop/Shop";
 import Cart from "./pages/cart/Cart";
 import ProductDetail from "./pages/productDetail/ProductDetails";
+import AgentLog from "./pages/agentLog/AgentLog";
 
 function App() {
   const location = useLocation();
@@ -24,6 +25,7 @@ function App() {
 
           <Route path="/cart" element={<Cart />} />
            <Route path="/product/:id" element={<ProductDetail />} />
+           <Route path="/agent-log" element={<AgentLog />} />
         </Routes>
       </AnimatePresence>
 

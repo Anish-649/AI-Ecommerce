@@ -32,7 +32,7 @@ function ProductDetail() {
                 );
 
                 const data = await response.json();
-                
+
                 setProduct(data);
 
             } catch (error) {
@@ -75,67 +75,79 @@ function ProductDetail() {
 
 
     // Add to Cart + AI Upsell
-async function handleAddToCart() {
+    async function handleAddToCart() {
 
-  if (!product) return;
+        if (!product) return;
 
-  // 1. Add main product
-  addToCart(product, quantity);
-
-
-  // 2. Create cart for recommendation
-  const updatedCart = [
-    ...cartItems,
-    {
-      ...product,
-      quantity: quantity,
-    },
-  ];
+        // 1. Add main product
+        addToCart(product, quantity);
 
 
-  try {
-
-    const response = await fetch(
-      "http://localhost:5000/api/upsell",
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-          cartItems: updatedCart,
-        }),
-      }
-    );
+        // 2. Create cart for recommendation
+        const updatedCart = [
+            ...cartItems,
+            {
+                ...product,
+                quantity: quantity,
+            },
+        ];
 
 
-    const data = await response.json();
+        try {
 
-    console.log("UPSELL RESPONSE:", data);
+            const response = await fetch(
+                "http://localhost:5000/api/upsell",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+
+                    body: JSON.stringify({
+                        cartItems: updatedCart,
+                    }),
+                }
+            );
 
 
-    // ⭐ This is the important part
+            const data = await response.json();
 
-    if (data.suggestion) {
+            console.log("UPSELL RESPONSE:", data);
 
-      setUpsellProduct(
-        data.suggestion
-      );
+
+            // ⭐ Carry the agent's actual reason + bounds through,
+            // don't just keep the product — the reason IS the
+            // explainability feature.
+
+            if (data.suggestion) {
+
+                setUpsellProduct({
+                    ...data.suggestion,
+                    reason: data.reason,
+                    bounds: data.bounds,
+                });
+
+            } else {
+
+                // No eligible upsell — this is a legitimate, bounded
+                // outcome, not an error. Surface it instead of silently
+                // doing nothing.
+                setUpsellProduct(null);
+                console.log("No upsell shown:", data.message);
+
+            }
+
+        } catch (error) {
+
+            console.log(
+                "Upsell failed:",
+                error
+            );
+
+        }
 
     }
-
-  } catch (error) {
-
-    console.log(
-      "Upsell failed:",
-      error
-    );
-
-  }
-
-}
 
 
     // Add suggested product
@@ -313,12 +325,12 @@ async function handleAddToCart() {
 
 
                         <button
-  className="product-add-button"
-  onClick={handleAddToCart}
-  disabled={product.stock === 0}
->
-  Add to Cart
-</button>
+                            className="product-add-button"
+                            onClick={handleAddToCart}
+                            disabled={product.stock === 0}
+                        >
+                            Add to Cart
+                        </button>
 
 
 

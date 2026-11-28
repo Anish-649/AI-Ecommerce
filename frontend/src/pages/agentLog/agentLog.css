@@ -1,0 +1,67 @@
+.agent-log-section {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.agent-log-subtitle {
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.agent-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.agent-log-entry {
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #9ca3af;
+  border-radius: 8px;
+  padding: 14px 16px;
+  background-color: #fafafa;
+}
+
+.agent-log-success {
+  border-left-color: #0f766e;
+}
+
+.agent-log-failure {
+  border-left-color: #b91c1c;
+}
+
+.agent-log-neutral {
+  border-left-color: #d97706;
+}
+
+.agent-log-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.agent-log-action {
+  font-weight: 600;
+}
+
+.agent-log-result {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6b7280;
+}
+
+.agent-log-line {
+  font-size: 14px;
+  margin: 4px 0;
+  color: #374151;
+  word-break: break-word;
+}
+
+.agent-log-time {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 8px;
+}

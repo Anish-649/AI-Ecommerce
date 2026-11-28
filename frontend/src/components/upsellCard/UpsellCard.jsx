@@ -55,9 +55,8 @@ function UpsellCard({
             </p>
 
             <p className="upsell-reason">
-              Suggested because this product is
-              frequently bought together with
-              your selected item.
+              {product.reason ||
+                "Suggested based on your current cart."}
             </p>
 
           </div>
@@ -91,11 +90,12 @@ function UpsellCard({
       <div className="upsell-bounds">
 
         <span>
-          ✓ Budget protected: Under ₹300
+          ✓ Budget protected: Under ₹
+          {product.bounds?.maxPrice ?? 300}
         </span>
 
         <span>
-          ✓ One suggestion only
+          ✓ {product.bounds?.maxSuggestions ?? 1} suggestion only
         </span>
 
       </div>

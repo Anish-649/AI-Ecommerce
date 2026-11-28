@@ -5,19 +5,19 @@ const CartContext = createContext();
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
 
-  function addToCart(product) {
+  function addToCart(product, quantity = 1) {
     setCartItems((prev) => {
       const existing = prev.find((item) => item._id === product._id);
 
       if (existing) {
         return prev.map((item) =>
           item._id === product._id
-            ? { ...item, qty: item.qty + 1 }
+            ? { ...item, qty: item.qty + quantity }
             : item
         );
       }
 
-      return [...prev, { ...product, qty: 1 }];
+      return [...prev, { ...product, qty: quantity }];
     });
   }
 
@@ -25,6 +25,9 @@ export function CartProvider({ children }) {
     setCartItems((prev) =>
       prev.filter((item) => item._id !== productId)
     );
+  }
+  function clearCart() {
+    setCartItems([]);
   }
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
@@ -42,6 +45,7 @@ export function CartProvider({ children }) {
         removeFromCart,
         cartCount,
         cartTotal,
+        clearCart,
       }}
     >
       {children}
