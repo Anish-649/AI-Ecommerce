@@ -6,19 +6,46 @@ export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
 
   function addToCart(product, quantity = 1) {
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item._id === product._id);
+    const stock = Number(product.stock ?? 0);
+    const requestedQuantity = Number(quantity);
 
-      if (existing) {
-        return prev.map((item) =>
+    // Reject invalid stock or quantity
+    if (
+      !Number.isFinite(stock) ||
+      stock <= 0 ||
+      !Number.isInteger(requestedQuantity) ||
+      requestedQuantity <= 0
+    ) {
+      return false;
+    }
+
+    const existing = cartItems.find(
+      (item) => item._id === product._id
+    );
+
+    // Prevent quantity from exceeding available stock
+    if (
+      (existing ? existing.qty : 0) + requestedQuantity > stock
+    ) {
+      return false;
+    }
+
+    if (existing) {
+      setCartItems((prev) =>
+        prev.map((item) =>
           item._id === product._id
-            ? { ...item, qty: item.qty + quantity }
+            ? { ...item, qty: item.qty + requestedQuantity }
             : item
-        );
-      }
+        )
+      );
+    } else {
+      setCartItems((prev) => [
+        ...prev,
+        { ...product, qty: requestedQuantity }
+      ]);
+    }
 
-      return [...prev, { ...product, qty: quantity }];
-    });
+    return true;
   }
 
   function removeFromCart(productId) {

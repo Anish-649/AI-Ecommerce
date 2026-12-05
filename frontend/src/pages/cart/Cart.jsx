@@ -9,20 +9,25 @@ function Cart() {
   const [paymentStatus, setPaymentStatus] = useState(null);
   // paymentStatus: null | "success" | "failed" | "cancelled"
 
-  async function handleCheckout() {
 
+  async function handleCheckout() {
     setIsProcessing(true);
     setPaymentStatus(null);
+    let paymentVerificationStarted = false;
 
     try {
-
-      // 1. Ask backend to create a Razorpay order for the cart total
+      // 1. Create order on the backend
       const orderResponse = await fetch(
         "http://localhost:5000/api/orders/create",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: cartTotal }),
+          body: JSON.stringify({
+            items: cartItems.map((item) => ({
+              productId: item._id,
+              qty: item.qty,
+            })),
+          }),
         }
       );
 
@@ -35,7 +40,50 @@ function Cart() {
         return;
       }
 
-      // 2. Open Razorpay Checkout with that order
+      // 2. Cancel reservation and write audit log when checkout is dismissed
+      async function cancelReservation(reason, result) {
+        try {
+          const cancelResponse = await fetch(
+            "http://localhost:5000/api/orders/cancel",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: orderData.orderId,
+              }),
+            }
+          );
+
+          const cancelData = await cancelResponse.json();
+
+          if (!cancelResponse.ok) {
+            console.log(
+              "Reservation cancellation was not completed:",
+              cancelData
+            );
+          } else {
+            console.log("Reservation cancelled and stock restored.");
+          }
+        } catch (error) {
+          console.log("Cancellation request failed:", error);
+        }
+
+        fetch("http://localhost:5000/api/audit/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "payment",
+            input: {
+              amount: cartTotal,
+              razorpayOrderId: orderData.orderId,
+            },
+            result,
+            reason,
+          }),
+        }).catch((err) => console.log("Audit log request failed:", err));
+      }
+
+      // 3. Configure Razorpay Checkout
       const options = {
         key: orderData.keyId,
         amount: orderData.amount,
@@ -44,12 +92,13 @@ function Cart() {
         description: "Order Payment",
         order_id: orderData.orderId,
 
+        // 4. Verify payment on the backend
+
         handler: async function (response) {
+          paymentVerificationStarted = true;
 
-          // 3. On success, verify the signature server-side —
-          // never trust the frontend callback alone.
+
           try {
-
             const verifyResponse = await fetch(
               "http://localhost:5000/api/orders/verify",
               {
@@ -59,21 +108,19 @@ function Cart() {
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_signature: response.razorpay_signature,
-                  cartItems: cartItems,
-                  amount: cartTotal,
                 }),
               }
             );
 
             const verifyData = await verifyResponse.json();
 
-            if (verifyData.verified) {
+            if (verifyResponse.ok && verifyData.verified) {
               setPaymentStatus("success");
               clearCart();
             } else {
+              console.log("Payment verification failed:", verifyData);
               setPaymentStatus("failed");
             }
-
           } catch (error) {
             console.log("Verification request failed:", error);
             setPaymentStatus("failed");
@@ -82,22 +129,21 @@ function Cart() {
           }
         },
 
+        // 5. Cancel reservation only when checkout is closed
         modal: {
-          // Graceful handling of the "user closes the checkout" failure case
-          ondismiss: function () {
-            setPaymentStatus("cancelled");
+          ondismiss: async function () {
             setIsProcessing(false);
 
-            fetch("http://localhost:5000/api/audit/log", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "payment",
-                input: { amount: cartTotal, razorpayOrderId: orderData.orderId },
-                result: "cancelled",
-                reason: "User closed the checkout popup before paying",
-              }),
-            }).catch((err) => console.log("Audit log request failed:", err));
+            if (paymentVerificationStarted) {
+              return;
+            }
+
+            setPaymentStatus("cancelled");
+
+            await cancelReservation(
+              "User closed the checkout popup before completing payment",
+              "cancelled"
+            );
           },
         },
 
@@ -106,34 +152,42 @@ function Cart() {
         },
       };
 
+
+
       const razorpayInstance = new window.Razorpay(options);
 
+      // 6. A failed payment attempt may still be retried.
+      // Do not cancel the reservation here.
       razorpayInstance.on("payment.failed", function (response) {
         setPaymentStatus("failed");
-        setIsProcessing(false);
 
         fetch("http://localhost:5000/api/audit/log", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "payment",
-            input: { amount: cartTotal, razorpayOrderId: orderData.orderId },
+            input: {
+              amount: cartTotal,
+              razorpayOrderId: orderData.orderId,
+            },
             result: "failed",
-            reason: response?.error?.description || "Payment failed at checkout",
+            reason:
+              response?.error?.description || "Payment attempt failed",
           }),
         }).catch((err) => console.log("Audit log request failed:", err));
       });
 
+      // 7. Open checkout
       razorpayInstance.open();
 
     } catch (error) {
-
       console.log("Checkout failed:", error);
       setPaymentStatus("failed");
       setIsProcessing(false);
-
     }
   }
+
+
 
 
   if (cartItems.length === 0 && paymentStatus !== "success") {
