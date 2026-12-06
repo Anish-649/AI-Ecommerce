@@ -1,45 +1,70 @@
+
 import "./hero.css";
 
-function Hero() {
+function Hero({ onOpenAssistant }) {
     return (
         <section className="hero">
             <div className="hero-card">
 
-                {/* Top Badge */}
-                <div className="hero-badge">
-                    <span className="badge-label">AI AGENT</span>
-                    <span className="badge-text">
-                        Intelligent Shopping Assistant
-                    </span>
-                    <span className="badge-arrow">→</span>
-                </div>
-
-                {/* Main Content */}
+                {/* Left Content */}
                 <div className="hero-content">
-                    <h1>
-                        Shop smarter with
-                        <br />
-                        <span>AI that understands you.</span>
-                    </h1>
 
-                    <div className="hero-powered">
-                        <p>POWERED BY</p>
-                        <h2>AGENTIC AI</h2>
+                    <div className="hero-badge">
+                        <span>▦</span>
+                        Smart Shopping
                     </div>
 
-                    <button className="hero-button">
-                        TALK TO AI AGENT
-                    </button>
-                </div>
+                    <h1>
+                        Discover Your
+                        <br />
+                        Perfect Products.
+                    </h1>
 
-                {/* AI Agent Image */}
-                <div className="hero-image">
-                    <div className="ai-circle">AI</div>
-                    <div className="robot">🤖</div>
+                    <div className="hero-description">
+                        <span className="hero-number">01</span>
+
+                        <div>
+                            <h3>Shopping Made Smarter</h3>
+                            <p>
+                                Find the right products, compare prices,
+                                and discover recommendations with your
+                                personal AI shopping assistant.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        className="hero-button"
+                        onClick={() => {
+                            console.log("HERO BUTTON CLICKED");
+                            onOpenAssistant();
+                        }}>
+                        Try AI Assistant
+                        <span>↗</span>
+                </button>
+
+                <div className="hero-footer">
+                    <span>Discover</span>
+                    <span>Compare</span>
+                    <span>Shop Smarter</span>
                 </div>
 
             </div>
-        </section>
+
+            {/* Right Product Image */}
+            <div className="hero-image">
+                <img
+                    src="/images/headphones.png"
+                    alt="Wireless headphones"
+                />
+
+                <div className="hero-ai-note">
+                    ✦ Recommended by AI
+                </div>
+            </div>
+
+        </div>
+        </section >
     );
 }
 

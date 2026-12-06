@@ -10,7 +10,7 @@ function Footer() {
         <div className="footer-brand">
 
           <h2>
-            <span>go</span>cart+
+            <span>cart</span>ly
           </h2>
 
           <p>

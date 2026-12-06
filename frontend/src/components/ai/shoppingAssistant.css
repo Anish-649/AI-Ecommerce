@@ -2,7 +2,8 @@
     position: fixed;
     bottom: 25px;
     right: 25px;
-    z-index: 2000;
+    z-index: 2001;
+    isolation: isolate;
     font-family: inherit;
 }
 
@@ -30,9 +31,9 @@
 /* Chat window */
 
 .assistant-window {
-    position: absolute;
-    bottom: 75px;
-    right: 0;
+    position: fixed;
+    bottom: 100px;
+    right: 25px;
     width: 370px;
     height: 540px;
     max-height: calc(100vh - 120px);
@@ -43,6 +44,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    z-index: 2002;
 }
 
 /* Header */

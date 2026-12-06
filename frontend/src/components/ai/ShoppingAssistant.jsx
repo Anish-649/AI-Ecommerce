@@ -14,10 +14,11 @@ import "./shoppingAssistant.css";
 const API_URL =
     import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-function ShoppingAssistant() {
-    const { addToCart } = useCart();
+function ShoppingAssistant({ isOpen, onToggle, onClose }) {
 
-    const [isOpen, setIsOpen] = useState(false);
+    const { addToCart } = useCart();
+    console.log("Assistant rendered:", isOpen);
+
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -209,7 +210,7 @@ function ShoppingAssistant() {
 
                         <button
                             className="assistant-close"
-                            onClick={() => setIsOpen(false)}
+                            onClick={onClose}
                             aria-label="Close assistant"
                         >
                             <X size={20} />
@@ -418,18 +419,13 @@ function ShoppingAssistant() {
 
             <button
                 className="assistant-toggle"
-                onClick={() => setIsOpen((previous) => !previous)}
-                aria-label={
-                    isOpen
-                        ? "Close shopping assistant"
-                        : "Open shopping assistant"
-                }
+                onClick={() => {
+                    console.log("FLOATING BUTTON CLICKED");
+                    onToggle();
+                }}
+                aria-label={isOpen ? "Close shopping assistant" : "Open shopping assistant"}
             >
-                {isOpen ? (
-                    <X size={25} />
-                ) : (
-                    <MessageCircle size={25} />
-                )}
+                {isOpen ? <X size={25} /> : <MessageCircle size={25} />}
             </button>
 
         </div>

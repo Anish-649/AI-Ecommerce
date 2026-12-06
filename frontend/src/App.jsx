@@ -11,7 +11,7 @@ import Shop from "./pages/shop/Shop";
 import Cart from "./pages/cart/Cart";
 import ProductDetail from "./pages/productDetail/ProductDetails";
 import AgentLog from "./pages/agentLog/AgentLog";
-import ShoppingAssistant from "./components/ai/ShoppingAssistant";
+
 
 function App() {
   const location = useLocation();
@@ -32,7 +32,7 @@ function App() {
 
       <Footer />
 
-      <ShoppingAssistant />
+
     </>
   );
 }
