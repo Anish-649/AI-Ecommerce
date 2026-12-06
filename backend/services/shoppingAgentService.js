@@ -18,7 +18,7 @@ const getProductCatalog = async () => {
     );
     return [...new Map(
         (result.products || []).map(product => [
-            product._id.toString(),
+            `${normalizeText(product.name)}|${normalizeText(product.category)}|${Number(product.price)}`,
             product
         ])
     ).values()];
@@ -94,14 +94,14 @@ const findProductByName = async (name) => {
 
 
 const getPreviousProducts = async (history = []) => {
-    // Always prefer the most recent preserved reference list.
-    const previousMessage = [...history]
-        .reverse()
-        .find(item =>
-            item.role === "assistant" &&
-            Array.isArray(item.referenceProducts) &&
-            item.referenceProducts.length > 0
-        );
+
+    const reversedHistory = [...history].reverse();
+
+    const previousMessage = reversedHistory.find(item =>
+        item.role === "assistant" &&
+        Array.isArray(item.referenceProducts) &&
+        item.referenceProducts.length > 0
+    );
 
     if (!previousMessage) {
         console.log("REFERENCE PRODUCTS NOT FOUND IN HISTORY");
@@ -184,9 +184,22 @@ const getRecommendationProfile = (message) => {
         }
     ];
 
-    return profiles.find(profile =>
+    const matchedProfiles = profiles.filter(profile =>
         profile.pattern.test(text)
-    ) || null;
+    );
+
+    if (matchedProfiles.length === 0) {
+        return null;
+    }
+
+    return {
+        name: matchedProfiles.map(profile => profile.name).join(" + "),
+        keywords: [
+            ...new Set(
+                matchedProfiles.flatMap(profile => profile.keywords)
+            )
+        ]
+    };
 };
 
 
@@ -352,7 +365,10 @@ const rankCatalogSearch = (
         "store", "find", "show", "search", "get", "want",
         "need", "looking", "something", "product", "products",
         "please", "me", "under", "below", "above", "over",
-        "less", "more", "than", "upto", "up", "maximum",
+        "between", "less", "more", "than", "upto", "up", "maximum",
+        "sorted", "sort", "price", "by", "ascending", "descending",
+        "all", "every", "product", "products", "item", "items",
+        "list", "show", "display", "available", "store", "catalog",
         "minimum", "rupees", "rupee", "rs", "classic",
         "suggest", "suggestion", "suggestions",
         "recommend", "recommendation", "recommendations",
@@ -377,11 +393,22 @@ const rankCatalogSearch = (
         normalizeText(message).includes(category)
     );
 
+    // Handle requests to display the complete product catalog.
     const filteredProducts = filterRecommendationProducts(
         products,
         message,
         filters
     );
+    const allProductsRequest =
+        /\b(all|every)\s+(the\s+)?products?\b/i.test(message);
+
+    if (allProductsRequest) {
+        return [...filteredProducts]
+            .sort((a, b) =>
+                Number(a.price) - Number(b.price)
+            )
+            .slice(0, 100);
+    }
     const { minPrice, maxPrice } = getPriceFilters(
         message,
         filters
@@ -482,30 +509,99 @@ const rankCatalogSearch = (
 // STEP 10: Main shopping agent.
 const runShoppingAgent = async (message, history = []) => {
     // Handle cheaper-option follow-ups.
-
     // Retrieve the original reference products from conversation history.
     const previousProducts = await getPreviousProducts(history);
+    // Handle cheaper alternatives for a previously selected product.
+    const asksForCheaperAlternatives =
+        /\b(cheaper alternatives|cheaper options|lower priced alternatives|less expensive alternatives)\b/i.test(message);
 
-    // Handle cheaper-option follow-ups.
-    const asksForCheaper =
-        /\b(cheaper|cheapest|less expensive|lowest priced)\b/i.test(message);
+    if (
+        asksForCheaperAlternatives &&
+        previousProducts.length > 0
+    ) {
+        const catalog = await getProductCatalog();
 
-    if (asksForCheaper && previousProducts.length > 0) {
-        const cheapest = [...previousProducts].sort(
-            (a, b) => a.price - b.price
-        )[0];
+        const referenceProduct = previousProducts[0];
+        console.log("REFERENCE PRODUCT:", {
+            name: referenceProduct.name,
+            category: referenceProduct.category,
+            price: referenceProduct.price
+        });
+
+        console.log("CHEAPER CATALOG PRODUCTS:", catalog
+            .filter(product =>
+                Number(product.price) < Number(referenceProduct.price) &&
+                Number(product.stock) > 0
+            )
+            .map(product => ({
+                name: product.name,
+                category: product.category,
+                price: product.price,
+                stock: product.stock
+            }))
+        );
+        // Rank catalog products using the reference product's name.
+        const relevantProducts = rankCatalogSearch(
+            catalog,
+            referenceProduct.name,
+            {},
+            catalog.length
+        );
+
+        const cheaperAlternatives = relevantProducts
+            .filter(product =>
+                product._id.toString() !== referenceProduct._id.toString() &&
+                Number(product.price) < Number(referenceProduct.price) &&
+                Number(product.stock) > 0
+            )
+            .slice(0, 5);
 
         return {
             intent: "recommend",
-            message: `The cheapest product from the previous results is ${cheapest.name}, priced at ₹${cheapest.price}.`,
+            count: cheaperAlternatives.length,
+            products: cheaperAlternatives,
+            message: cheaperAlternatives.length > 0
+                ? `Here are cheaper alternatives to ${referenceProduct.name}, which costs ₹${referenceProduct.price}.`
+                : `I couldn't find relevant in-stock alternatives cheaper than ${referenceProduct.name}.`
+        };
+    }
+
+
+
+    // Handle cheaper-option follow-ups.
+    // Handle price-comparison follow-ups.
+    const asksForCheapest =
+        /\b(cheaper|cheapest|less expensive|lower priced|lowest priced|cost less)\b/i.test(message);
+
+    const asksForCostliest =
+        /\b(costlier|costly|costliest|more expensive|most expensive|higher priced|highest priced|priciest)\b/i.test(message);
+
+    if (
+        (asksForCheapest || asksForCostliest) &&
+        previousProducts.length > 0
+    ) {
+        const sortedProducts = [...previousProducts].sort(
+            (a, b) => Number(a.price) - Number(b.price)
+        );
+
+        const selectedProduct = asksForCheapest
+            ? sortedProducts[0]
+            : sortedProducts[sortedProducts.length - 1];
+
+        return {
+            intent: "recommend",
+            message: asksForCheapest
+                ? `The cheapest product from your previous results is ${selectedProduct.name}, priced at ₹${selectedProduct.price}.`
+                : `The most expensive product from your previous results is ${selectedProduct.name}, priced at ₹${selectedProduct.price}.`,
             count: 1,
-            products: [cheapest]
+            products: [selectedProduct]
         };
     }
 
     // Handle highest-rated product follow-ups.
+    // Handle highest-rated product follow-ups.
     const asksForHighestRating =
-        /\b(highest|best|top)\s+(rating|rated)\b/i.test(message);
+        /\b(highest|best|top|better|higher)\s+(rating|rated)\b/i.test(message);
 
     if (asksForHighestRating && previousProducts.length > 0) {
         const highestRating = Math.max(
@@ -614,24 +710,43 @@ const runShoppingAgent = async (message, history = []) => {
     }
 
     // PRODUCT SEARCH.
+    // PRODUCT SEARCH.
     if (plan.intent === "search") {
-        const products = rankCatalogSearch(
-            catalog,
-            message,
-            plan.filters || {},
-            plan.filters?.limit || 5
-        );
+        const profile = getRecommendationProfile(message);
+
+        const products = profile
+            ? rankRecommendedProducts(
+                filterRecommendationProducts(
+                    catalog,
+                    message,
+                    plan.filters || {}
+                ),
+                message,
+                plan.criteria || [],
+                plan.filters?.limit || 5
+            )
+            : rankCatalogSearch(
+                catalog,
+                message,
+                plan.filters || {},
+                plan.filters?.limit || 5
+            );
 
         return {
-            intent: "search",
+            intent: profile ? "recommend" : "search",
             filters: plan.filters,
+            recommendationProfile: profile?.name || "general",
             count: products.length,
             products,
             message: products.length > 0
-                ? `I found ${products.length} relevant products in our store.`
+                ? profile
+                    ? "Here are products matching your requirements."
+                    : `I found ${products.length} relevant products in our store.`
                 : "I couldn't find products matching your requirements."
         };
     }
+
+
 
     // INTELLIGENT PRODUCT RECOMMENDATION.
     if (plan.intent === "recommend") {

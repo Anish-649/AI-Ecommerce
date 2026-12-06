@@ -42,6 +42,13 @@ Rules:
 11. If multiple products could match, ask a clarification question.
 12. Never invent prices, ratings, stock or specifications.
 13. Return valid JSON only. No Markdown or explanations.
+14. Requests using "show me", "find", "search", "display",
+    "list" or "browse" should use the search intent.
+15. Requests using "tell me about", "what are the details",
+    "explain the specifications" or "more information about"
+    should use the details intent.
+16. A product name alone does not automatically mean details.
+17. Prefer search when the customer wants to see available products.
 
 Examples:
 
@@ -230,19 +237,19 @@ const understandShoppingRequest = async (
 ) => {
     try {
         const conversationHistory = history
-    .slice(-6)
-    .map(item => ({
-        role: item.role === "assistant" ? "assistant" : "user",
-        content: [
-            typeof item.text === "string" ? item.text.slice(0, 500) : "",
-            item.products?.length
-                ? `Previously displayed products: ${JSON.stringify(item.products)}`
-                : ""
-        ].filter(Boolean).join("\n")
-    }))
-    .filter(item => item.content);
+            .slice(-6)
+            .map(item => ({
+                role: item.role === "assistant" ? "assistant" : "user",
+                content: [
+                    typeof item.text === "string" ? item.text.slice(0, 500) : "",
+                    item.products?.length
+                        ? `Previously displayed products: ${JSON.stringify(item.products)}`
+                        : ""
+                ].filter(Boolean).join("\n")
+            }))
+            .filter(item => item.content);
 
-            
+
 
         const catalogContext = catalog.slice(0, 50).map(product => ({
             name: product.name,
