@@ -11,8 +11,7 @@ import {
 import { useCart } from "../../pages/context/CartContext";
 import "./shoppingAssistant.css";
 
-const API_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:5000";
+import API_URL from "../../services/api";
 
 function ShoppingAssistant({ isOpen, onToggle, onClose }) {
 

@@ -4,6 +4,7 @@ import { ShoppingCart, Sparkles } from "lucide-react";
 
 import { useCart } from "../../pages/context/CartContext";
 import UpsellCard from "../../components/upsellCard/UpsellCard";
+import API_URL from "../../services/api";
 
 import "./productDetail.css";
 
@@ -28,7 +29,7 @@ function ProductDetail() {
             try {
 
                 const response = await fetch(
-                    `http://localhost:5000/api/products/${id}`
+                    `${API_URL}/api/products/${id}`
                 );
 
                 const data = await response.json();
@@ -96,7 +97,7 @@ function ProductDetail() {
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/upsell",
+                `${API_URL}/api/upsell`,
                 {
                     method: "POST",
 

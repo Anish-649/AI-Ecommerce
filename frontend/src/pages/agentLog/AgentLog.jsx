@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./agentLog.css";
+import API_URL from "../../services/api";
 
 function AgentLog() {
 
@@ -12,7 +13,7 @@ function AgentLog() {
 
       try {
 
-        const response = await fetch("http://localhost:5000/api/audit");
+        const response = await fetch(`${API_URL}/api/audit`);
         const data = await response.json();
 
         setLogs(data);

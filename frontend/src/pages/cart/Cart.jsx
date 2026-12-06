@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useCart } from "../../pages/context/CartContext";
 import "./cart.css";
+import API_URL from "../../services/api";
 
 function Cart() {
   const { cartItems, removeFromCart, cartTotal, clearCart } = useCart();
@@ -18,7 +19,7 @@ function Cart() {
     try {
       // 1. Create order on the backend
       const orderResponse = await fetch(
-        "http://localhost:5000/api/orders/create",
+        `${API_URL}/api/orders/create`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -44,7 +45,7 @@ function Cart() {
       async function cancelReservation(reason, result) {
         try {
           const cancelResponse = await fetch(
-            "http://localhost:5000/api/orders/cancel",
+            `${API_URL}/api/orders/cancel`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -68,7 +69,7 @@ function Cart() {
           console.log("Cancellation request failed:", error);
         }
 
-        fetch("http://localhost:5000/api/audit/log", {
+        fetch(`	${API_URL}/api/audit/log`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -100,7 +101,7 @@ function Cart() {
 
           try {
             const verifyResponse = await fetch(
-              "http://localhost:5000/api/orders/verify",
+              `${API_URL}/api/orders/verify`,
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -161,7 +162,7 @@ function Cart() {
       razorpayInstance.on("payment.failed", function (response) {
         setPaymentStatus("failed");
 
-        fetch("http://localhost:5000/api/audit/log", {
+        fetch(`${API_URL}/api/audit/log`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

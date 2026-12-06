@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import ProductCard from "../../components/productCard/ProductCard";
 import "./shop.css";
+import API_URL from "../../services/api";
 
 function Shop() {
   const [products, setProducts] = useState([]);
@@ -10,7 +11,7 @@ function Shop() {
     async function getProducts() {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/products"
+          `${API_URL}/api/products`
         );
 
         const data = await response.json();
